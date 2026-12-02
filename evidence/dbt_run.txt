@@ -1,0 +1,31 @@
+07:59:47  Running with dbt=1.10.23
+07:59:47  This version of dbt is deprecated and no longer receives regular patches, including for known bugs. We recommend upgrading to a newer supported version of dbt: https://docs.getdbt.com/docs/dbt-versions
+07:59:47  Registered adapter: duckdb=1.8.4
+07:59:48  Found 9 models, 1 snapshot, 28 data tests, 4 seeds, 4 sources, 440 macros
+07:59:48  
+07:59:48  Concurrency: 4 threads (target='dev')
+07:59:48  
+07:59:48  1 of 9 START sql view model staging.stg_accounts ............................... [RUN]
+07:59:48  2 of 9 START sql view model staging.stg_subscriptions .......................... [RUN]
+07:59:48  3 of 9 START sql view model staging.stg_tickets ................................ [RUN]
+07:59:48  4 of 9 START sql view model staging.stg_users .................................. [RUN]
+07:59:48  2 of 9 OK created sql view model staging.stg_subscriptions ..................... [OK in 0.10s]
+07:59:48  3 of 9 OK created sql view model staging.stg_tickets ........................... [OK in 0.10s]
+07:59:48  1 of 9 OK created sql view model staging.stg_accounts .......................... [OK in 0.10s]
+07:59:48  5 of 9 START sql table model marts.dim_dates ................................... [RUN]
+07:59:48  6 of 9 START sql view model intermediate.int_tickets_enriched .................. [RUN]
+07:59:48  4 of 9 OK created sql view model staging.stg_users ............................. [OK in 0.10s]
+07:59:48  6 of 9 OK created sql view model intermediate.int_tickets_enriched ............. [OK in 0.03s]
+07:59:48  7 of 9 START sql table model marts.fct_tickets ................................. [RUN]
+07:59:48  8 of 9 START sql view model intermediate.int_account_summary ................... [RUN]
+07:59:48  5 of 9 OK created sql table model marts.dim_dates .............................. [OK in 0.05s]
+07:59:48  8 of 9 OK created sql view model intermediate.int_account_summary .............. [OK in 0.03s]
+07:59:48  9 of 9 START sql table model marts.dim_accounts ................................ [RUN]
+07:59:48  7 of 9 OK created sql table model marts.fct_tickets ............................ [OK in 0.04s]
+07:59:48  9 of 9 OK created sql table model marts.dim_accounts ........................... [OK in 0.03s]
+07:59:48  
+07:59:48  Finished running 3 table models, 6 view models in 0 hours 0 minutes and 0.33 seconds (0.33s).
+07:59:48  
+07:59:48  Completed successfully
+07:59:48  
+07:59:48  Done. PASS=9 WARN=0 ERROR=0 SKIP=0 NO-OP=0 TOTAL=9

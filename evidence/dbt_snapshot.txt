@@ -1,0 +1,15 @@
+08:00:02  Running with dbt=1.10.23
+08:00:02  This version of dbt is deprecated and no longer receives regular patches, including for known bugs. We recommend upgrading to a newer supported version of dbt: https://docs.getdbt.com/docs/dbt-versions
+08:00:02  Registered adapter: duckdb=1.8.4
+08:00:03  Found 9 models, 1 snapshot, 28 data tests, 4 seeds, 4 sources, 440 macros
+08:00:03  
+08:00:03  Concurrency: 4 threads (target='dev')
+08:00:03  
+08:00:03  1 of 1 START snapshot snapshots.snap_subscriptions ............................. [RUN]
+08:00:03  1 of 1 OK snapshotted snapshots.snap_subscriptions ............................. [OK in 0.06s]
+08:00:03  
+08:00:03  Finished running 1 snapshot in 0 hours 0 minutes and 0.18 seconds (0.18s).
+08:00:03  
+08:00:03  Completed successfully
+08:00:03  
+08:00:03  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 TOTAL=1

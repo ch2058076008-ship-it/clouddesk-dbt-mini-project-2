@@ -1,0 +1,22 @@
+07:58:55  Running with dbt=1.10.23
+07:58:55  This version of dbt is deprecated and no longer receives regular patches, including for known bugs. We recommend upgrading to a newer supported version of dbt: https://docs.getdbt.com/docs/dbt-versions
+07:58:55  Registered adapter: duckdb=1.8.4
+07:58:55  Unable to do partial parsing because saved manifest not found. Starting full parse.
+07:58:56  Found 9 models, 1 snapshot, 28 data tests, 4 seeds, 4 sources, 440 macros
+07:58:56  
+07:58:56  Concurrency: 4 threads (target='dev')
+07:58:56  
+07:58:56  1 of 4 START seed file raw.accounts ............................................ [RUN]
+07:58:56  2 of 4 START seed file raw.subscriptions ....................................... [RUN]
+07:58:56  3 of 4 START seed file raw.tickets ............................................. [RUN]
+07:58:56  4 of 4 START seed file raw.users ............................................... [RUN]
+07:58:56  2 of 4 OK loaded seed file raw.subscriptions ................................... [CREATE 70 in 0.08s]
+07:58:56  1 of 4 OK loaded seed file raw.accounts ........................................ [CREATE 60 in 0.08s]
+07:58:56  4 of 4 OK loaded seed file raw.users ........................................... [CREATE 301 in 0.08s]
+07:58:56  3 of 4 OK loaded seed file raw.tickets ......................................... [CREATE 600 in 0.09s]
+07:58:56  
+07:58:56  Finished running 4 seeds in 0 hours 0 minutes and 0.19 seconds (0.19s).
+07:58:56  
+07:58:56  Completed successfully
+07:58:56  
+07:58:56  Done. PASS=4 WARN=0 ERROR=0 SKIP=0 NO-OP=0 TOTAL=4

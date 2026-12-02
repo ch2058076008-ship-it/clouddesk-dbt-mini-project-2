@@ -1,0 +1,8 @@
+.venv/
+cloud_desk.duckdb
+logs/
+target/
+dbt_packages/
+.dbt/.user.yml
+.DS_Store
+

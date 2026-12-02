@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: int_tickets_enriched
+    description: Tickets joined to account attributes, with resolution duration and resolved-state logic added.
+    columns:
+      - name: ticket_id
+        description: Ticket primary key; grain is one row per ticket.
+      - name: resolution_hours
+        description: Whole hours between opening and closing; null for open tickets.
+      - name: is_resolved
+        description: True when ticket_status is closed or resolved.
+
+  - name: int_account_summary
+    description: One row per account combining subscription, user, and support aggregates without fanout.
+    columns:
+      - name: account_id
+        description: Account primary key; grain is one row per account.
+      - name: active_mrr
+        description: MRR summed only across active subscriptions.
+      - name: average_resolution_hours
+        description: Average resolution hours among tickets with a close timestamp.
+

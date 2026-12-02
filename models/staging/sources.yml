@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw CloudDesk CSV extracts loaded by dbt seed. Models access them only through source().
+    schema: raw
+    tables:
+      - name: accounts
+        description: One row per CloudDesk customer account.
+      - name: subscriptions
+        description: One row per subscription; the change-tracked source used by the SCD Type 2 snapshot.
+      - name: users
+        description: One row per user belonging to an account.
+      - name: tickets
+        description: One row per support ticket raised by an account.
+

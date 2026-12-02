@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: dim_accounts
+    description: Business-ready account dimension enriched with subscription, adoption, and support metrics.
+    columns:
+      - name: account_id
+        description: Account dimension primary key.
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  why_it_matters: Fact-to-dimension joins require one and only one dimension row per account.
+                  downstream_impact: Duplicates would multiply ticket rows and inflate every account-segmented metric.
+          - not_null:
+              config:
+                meta:
+                  why_it_matters: The primary key connects support facts to customer attributes.
+                  downstream_impact: Null keys would leave facts without a usable account dimension record.
+      - name: active_mrr
+        description: Total current monthly recurring revenue across active subscriptions.
+      - name: open_ticket_count
+        description: Current number of tickets whose normalized status is open.
+
+  - name: fct_tickets
+    description: Support-ticket fact table at one row per ticket, containing degenerate dimensions and resolution measures.
+    columns:
+      - name: ticket_id
+        description: Fact table primary key.
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  why_it_matters: Ticket-volume and SLA metrics require one fact row per support event.
+                  downstream_impact: Duplicates would overstate ticket volume and bias average resolution time.
+          - not_null:
+              config:
+                meta:
+                  why_it_matters: Each fact must be traceable to a source support ticket.
+                  downstream_impact: Null keys prevent reliable counting, reconciliation, and drill-through.
+      - name: account_id
+        description: Foreign key to dim_accounts.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_accounts')
+                field: account_id
+              config:
+                meta:
+                  why_it_matters: Every ticket fact must connect to an account dimension row.
+                  downstream_impact: Unmatched facts would disappear from customer, industry, and regional analyses.
+      - name: opened_date_key
+        description: YYYYMMDD key for the ticket open date.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_dates')
+                field: date_key
+              config:
+                meta:
+                  why_it_matters: Every ticket must join to a valid reporting date.
+                  downstream_impact: Missing date keys would create gaps in time-series ticket reporting.
+      - name: resolution_hours
+        description: Whole hours from opened_at to closed_at; null for open tickets.
+
+  - name: dim_dates
+    description: Calendar dimension spanning the minimum ticket open date through the maximum ticket activity date.
+    columns:
+      - name: date_key
+        description: Integer date key in YYYYMMDD format.
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  why_it_matters: A calendar join expects one row per date.
+                  downstream_impact: Duplicate dates would multiply ticket facts in time-series reporting.
+          - not_null:
+              config:
+                meta:
+                  why_it_matters: Date key is the primary join key for calendar analysis.
+                  downstream_impact: Null keys would make calendar rows unusable in fact joins.
+

@@ -1,0 +1,208 @@
+version: 2
+
+models:
+  - name: stg_accounts
+    description: Clean, typed account records at one row per account.
+    columns:
+      - name: account_id
+        description: Stable account primary key.
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  why_it_matters: Duplicate accounts would multiply every joined subscription, user, and ticket metric.
+                  downstream_impact: dim_accounts would no longer be one row per account and revenue/support totals would be overstated.
+          - not_null:
+              config:
+                meta:
+                  why_it_matters: Every subscription, user, and ticket is assigned to an account through this key.
+                  downstream_impact: Null keys would create unjoinable records and incomplete account-level reporting.
+      - name: company_name
+        description: Customer company name with blank strings converted to null.
+      - name: industry
+        description: Lowercase customer industry; nullable because four raw rows do not provide it.
+      - name: region
+        description: Standardized uppercase sales region.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['NA', 'EMEA', 'APAC', 'LATAM']
+              config:
+                meta:
+                  why_it_matters: Region is a controlled reporting dimension used to compare customer and support performance.
+                  downstream_impact: Unexpected labels would split or omit regions in dim_accounts and regional dashboards.
+      - name: signup_date
+        description: Date the account signed up.
+      - name: updated_at
+        description: Timestamp of the latest source update.
+
+  - name: stg_subscriptions
+    description: Clean, typed subscriptions with plan and status labels normalized to lowercase.
+    columns:
+      - name: subscription_id
+        description: Stable subscription primary key.
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  why_it_matters: The subscription ID is the unique key used by the Type 2 snapshot.
+                  downstream_impact: Duplicates would make snapshot history ambiguous and overstate MRR and seat totals.
+          - not_null:
+              config:
+                meta:
+                  why_it_matters: A snapshot version cannot be tracked without a subscription identifier.
+                  downstream_impact: Null IDs would break historical subscription tracking and revenue aggregation.
+      - name: account_id
+        description: Account that owns the subscription.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+              config:
+                meta:
+                  why_it_matters: Every subscription must belong to a valid customer account.
+                  downstream_impact: Orphan subscriptions would disappear from account marts while still affecting standalone revenue totals.
+      - name: plan
+        description: Lowercase subscription plan.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['starter', 'team', 'business', 'enterprise']
+              config:
+                meta:
+                  why_it_matters: Plan is a controlled commercial dimension used for product mix analysis.
+                  downstream_impact: Unknown plans would fragment MRR and seat reporting by product tier.
+      - name: seats
+        description: Number of licensed seats.
+      - name: monthly_recurring_revenue
+        description: Monthly recurring revenue associated with the subscription.
+      - name: subscription_status
+        description: Lowercase lifecycle status.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['active', 'churned']
+              config:
+                meta:
+                  why_it_matters: Active status determines which subscriptions contribute to current MRR and seat metrics.
+                  downstream_impact: An unexpected status could silently exclude valid revenue or include non-current revenue.
+      - name: started_at
+        description: Date the subscription started.
+      - name: updated_at
+        description: Source update timestamp used by the snapshot timestamp strategy.
+        data_tests:
+          - not_null:
+              config:
+                meta:
+                  why_it_matters: The snapshot detects new versions by comparing updated_at values.
+                  downstream_impact: A missing timestamp would prevent reliable SCD Type 2 versioning.
+
+  - name: stg_users
+    description: Clean, typed user records with emails and role labels normalized to lowercase.
+    columns:
+      - name: user_id
+        description: Stable user primary key.
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  why_it_matters: User counts assume one row per real user.
+                  downstream_impact: Duplicate IDs would overstate account adoption metrics in dim_accounts.
+          - not_null:
+              config:
+                meta:
+                  why_it_matters: Users need stable identifiers to be counted and reconciled.
+                  downstream_impact: Null IDs would make user-level investigation and deduplication impossible.
+      - name: account_id
+        description: Account to which the user belongs.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+              config:
+                meta:
+                  why_it_matters: Every user must be assigned to a valid customer account.
+                  downstream_impact: Orphan users would be excluded from account adoption and engagement metrics.
+      - name: email
+        description: Lowercase user email address.
+      - name: user_role
+        description: Lowercase application role.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['admin', 'member', 'viewer']
+              config:
+                meta:
+                  why_it_matters: Role is a controlled dimension used to understand account governance and adoption.
+                  downstream_impact: Unexpected roles would create misleading role distributions and access analyses.
+      - name: created_at
+        description: User creation date.
+      - name: last_login_date
+        description: Most recent login date; nullable for users who have never logged in.
+      - name: updated_at
+        description: Timestamp of the latest source update.
+
+  - name: stg_tickets
+    description: Clean, typed support tickets with priority, category, and status normalized to lowercase.
+    columns:
+      - name: ticket_id
+        description: Stable support ticket primary key.
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  why_it_matters: The fact table is defined at exactly one row per support ticket.
+                  downstream_impact: Duplicate IDs would inflate ticket volume and distort resolution-time metrics.
+          - not_null:
+              config:
+                meta:
+                  why_it_matters: A support event cannot be traced or counted reliably without its identifier.
+                  downstream_impact: Null ticket IDs would prevent trustworthy ticket-level reporting and drill-through.
+      - name: account_id
+        description: Account that raised the ticket.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+              config:
+                meta:
+                  why_it_matters: Every support ticket must be attributable to a valid customer account.
+                  downstream_impact: Orphan tickets would be lost from regional and account-level support reporting.
+      - name: opened_at
+        description: Timestamp when the ticket was opened.
+        data_tests:
+          - not_null:
+              config:
+                meta:
+                  why_it_matters: Open time is required to assign a date and calculate resolution duration.
+                  downstream_impact: Missing values would break date joins and SLA calculations in fct_tickets.
+      - name: closed_at
+        description: Timestamp when the ticket was closed; null while the ticket remains open.
+      - name: priority
+        description: Lowercase support priority.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['low', 'medium', 'high', 'urgent']
+              config:
+                meta:
+                  why_it_matters: Priority drives workload and SLA segmentation.
+                  downstream_impact: Unknown labels would fragment priority reporting and hide urgent workload.
+      - name: ticket_category
+        description: Lowercase support issue category.
+      - name: ticket_status
+        description: Lowercase ticket lifecycle status.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['open', 'closed', 'resolved']
+              config:
+                meta:
+                  why_it_matters: Status determines whether a ticket is open and whether a close timestamp is expected.
+                  downstream_impact: Unknown values would distort backlog and resolution-rate metrics.
+      - name: updated_at
+        description: Timestamp of the latest source update.
+

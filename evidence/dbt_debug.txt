@@ -1,0 +1,35 @@
+07:58:49  Running with dbt=1.10.23
+07:58:49  This version of dbt is deprecated and no longer receives regular patches, including for known bugs. We recommend upgrading to a newer supported version of dbt: https://docs.getdbt.com/docs/dbt-versions
+07:58:49  dbt version: 1.10.23
+07:58:49  python version: 3.9.6
+07:58:49  python path: /Users/chenzhaoyou/Documents/Codex/2026-12-02/zheg/work/dbt-venv/bin/python
+07:58:49  os info: macOS-15.8.3-arm64-arm-64bit
+07:58:49  Using profiles dir at .dbt
+07:58:49  Using profiles.yml file at .dbt/profiles.yml
+07:58:49  Using dbt_project.yml file at /Users/chenzhaoyou/Documents/Codex/2026-12-02/zheg/outputs/clouddesk_dbt/dbt_project.yml
+07:58:49  adapter type: duckdb
+07:58:49  adapter version: 1.8.4
+07:58:49  Configuration:
+07:58:49    profiles.yml file [OK found and valid]
+07:58:49    dbt_project.yml file [OK found and valid]
+07:58:49  Required dependencies:
+07:58:49   - git [OK found]
+
+07:58:49  Connection:
+07:58:49    database: cloud_desk
+07:58:49    schema: main
+07:58:49    path: cloud_desk.duckdb
+07:58:49    config_options: None
+07:58:49    extensions: None
+07:58:49    settings: {}
+07:58:49    external_root: .
+07:58:49    use_credential_provider: None
+07:58:49    attach: None
+07:58:49    filesystems: None
+07:58:49    remote: None
+07:58:49    plugins: None
+07:58:49    disable_transactions: False
+07:58:49  Registered adapter: duckdb=1.8.4
+07:58:49    Connection test: [OK connection ok]
+
+07:58:49  All checks passed!
